@@ -7,6 +7,26 @@
 - Agent：Python，每个执行尝试一个独立子进程；插件放在 `agent/plugins/`
 - 插件：`zhihu_search`（知乎关键词搜索 + 评论）、`mac_ax_flow`（Mac 应用操作模板）、`ax_probe`（内置：控件探查，给写模板的 agent / MCP 用）、`echo`（调度测试）、`remote_demo`（远程验证测试）
 
+## 界面预览
+
+### 执行节点
+
+查看节点在线状态、系统与能力、已安装插件和运行槽位，统一管理多台执行机器。
+
+![CrawlHub 执行节点管理](docs/screenshots/nodes.png)
+
+### 插件管理
+
+查看插件版本、节点覆盖和使用情况，支持上传插件包、下发更新及启用管理。
+
+![CrawlHub 插件管理](docs/screenshots/plugins.png)
+
+### 采集结果
+
+按平台查看采集内容，支持筛选、查看详情以及导出结果。
+
+![CrawlHub 采集结果](docs/screenshots/results.png)
+
 ## 快速开始（单机）
 
 ```bash
