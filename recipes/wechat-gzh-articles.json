@@ -1,0 +1,386 @@
+{
+  "name": "wechat-gzh-articles",
+  "title": "微信公众号：采集文章",
+  "definition": {
+    "system": "windows",
+    "process": "Weixin.exe",
+    "also_processes": [
+      "WeChatAppEx.exe"
+    ],
+    "step_delay": [
+      0.3,
+      0.8
+    ],
+    "vars": {
+      "account": {
+        "default": "",
+        "required": true,
+        "label": "公众号名称（完整）"
+      },
+      "limit": {
+        "default": 10,
+        "label": "最多采几篇文章"
+      }
+    },
+    "steps": [
+      {
+        "do": "activate",
+        "note": "微信切到前台"
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "class_name": "ImageButton",
+          "title": "关闭",
+          "within": {
+            "role": "Pane",
+            "class_name": "Tab",
+            "index": -1,
+            "within": {
+              "role": "Pane",
+              "class_name": "Chrome_WidgetWin_0",
+              "max_depth": 1,
+              "has": {
+                "role": "Document",
+                "title_regex": "^(https?://|weixin://resourceid/(?!Search/))",
+                "max_depth": 12
+              }
+            }
+          }
+        },
+        "optional": true,
+        "note": "关掉上次留在侧栏的标签页（1/3）"
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "class_name": "ImageButton",
+          "title": "关闭",
+          "within": {
+            "role": "Pane",
+            "class_name": "Tab",
+            "index": -1,
+            "within": {
+              "role": "Pane",
+              "class_name": "Chrome_WidgetWin_0",
+              "max_depth": 1,
+              "has": {
+                "role": "Document",
+                "title_regex": "^(https?://|weixin://resourceid/(?!Search/))",
+                "max_depth": 12
+              }
+            }
+          }
+        },
+        "optional": true,
+        "note": "关掉上次留在侧栏的标签页（2/3）"
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "class_name": "ImageButton",
+          "title": "关闭",
+          "within": {
+            "role": "Pane",
+            "class_name": "Tab",
+            "index": -1,
+            "within": {
+              "role": "Pane",
+              "class_name": "Chrome_WidgetWin_0",
+              "max_depth": 1,
+              "has": {
+                "role": "Document",
+                "title_regex": "^(https?://|weixin://resourceid/(?!Search/))",
+                "max_depth": 12
+              }
+            }
+          }
+        },
+        "optional": true,
+        "note": "关掉上次留在侧栏的标签页（3/3）"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Edit",
+          "identifier": "weixin-search-input"
+        },
+        "timeout": 20,
+        "note": "需要先在微信「发现 → 搜一搜」打开搜一搜"
+      },
+      {
+        "do": "type",
+        "target": {
+          "role": "Edit",
+          "identifier": "weixin-search-input"
+        },
+        "method": "set",
+        "text": "{{account}}",
+        "confirm": true,
+        "note": "搜公众号名称"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Group",
+          "class_name": "unit"
+        },
+        "timeout": 15
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "ListItem",
+          "within": {
+            "role": "Group",
+            "class_name": "unit"
+          },
+          "index": 2
+        },
+        "note": "切到「账号」分类"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Button",
+          "dom_class": "filter",
+          "title": "公众号"
+        },
+        "timeout": 10
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "dom_class": "filter",
+          "title": "公众号"
+        },
+        "note": "只看公众号"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Button",
+          "dom_class": "header-detail",
+          "title_regex": "^{{account}}\\s"
+        },
+        "timeout": 10,
+        "note": "名称完全一致的公众号"
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "dom_class": "header-detail",
+          "title_regex": "^{{account}}\\s"
+        },
+        "note": "打开公众号主页"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Document",
+          "title": "{{account}}",
+          "value_contains": "SubscriptionProfile"
+        },
+        "timeout": 15
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Hyperlink",
+          "dom_class": "profile_details__tabs-item",
+          "title": "文章",
+          "within": {
+            "role": "Document",
+            "value_contains": "SubscriptionProfile"
+          }
+        },
+        "note": "切到「文章」"
+      },
+      {
+        "do": "wait",
+        "seconds": [
+          2,
+          3
+        ]
+      },
+      {
+        "do": "for_each",
+        "target": {
+          "role": "Group",
+          "dom_class": [
+            "article-item",
+            "article-item__header__extend",
+            "js_article_card"
+          ],
+          "has": {
+            "role": "Text",
+            "title_regex": "^阅读\\s",
+            "max_depth": 4
+          },
+          "within": {
+            "role": "Document",
+            "value_contains": "SubscriptionProfile"
+          }
+        },
+        "scroll_more": {
+          "role": "Document",
+          "value_contains": "SubscriptionProfile"
+        },
+        "max_scrolls": 30,
+        "limit": "{{limit}}",
+        "retry": 1,
+        "skip_failed": true,
+        "steps": [
+          {
+            "do": "click",
+            "target": "$item",
+            "note": "打开文章（点文章卡片）"
+          },
+          {
+            "do": "wait_for",
+            "target": {
+              "role": "Document",
+              "title_regex": "^https://mp\\.weixin\\.qq\\.com/s[?/]"
+            },
+            "timeout": 15
+          },
+          {
+            "do": "web_read",
+            "url_from": {
+              "role": "Document",
+              "title_regex": "^https://mp\\.weixin\\.qq\\.com/s[?/]"
+            },
+            "selector": "#js_content",
+            "html": true,
+            "var": "article_html",
+            "images_var": "article_images",
+            "timeout": 20,
+            "note": "用后台浏览器打开文章链接，取原文 HTML、正文文字、图片、封面、作者和发布时间（参考 WechatSearchTools）",
+            "page_vars": {
+              "article_cover": "meta[property='og:image']@content",
+              "article_digest": "meta[name='description']@content",
+              "article_avatar": "var:round_head_img|hd_head_img",
+              "article_author": "#js_author_name_text",
+              "article_publish_time": "#publish_time",
+              "article_ct": "var:ct"
+            },
+            "text_var": "article_text"
+          },
+          {
+            "do": "read",
+            "target": {
+              "role": "Document",
+              "title_regex": "^https://mp\\.weixin\\.qq\\.com/s[?/]"
+            },
+            "save": {
+              "key": "{{read.text|re:__biz=([^&]+)}}_{{read.text|re:[?&]mid=(\\d+)}}_{{read.text|re:[?&]idx=(\\d+)}}",
+              "item_type": "article",
+              "keyword": "{{account}}",
+              "ignore_fields": [
+                "text",
+                "content_html"
+              ],
+              "fields": {
+                "article_id": "{{read.text|re:__biz=([^&]+)}}_{{read.text|re:[?&]mid=(\\d+)}}_{{read.text|re:[?&]idx=(\\d+)}}",
+                "biz": "{{read.text|re:__biz=([^&]+)}}",
+                "mid": "{{read.text|re:[?&]mid=(\\d+)}}",
+                "idx": "{{read.text|re:[?&]idx=(\\d+)}}",
+                "article_type": "article",
+                "title": "{{read.title}}",
+                "account_name": "{{account}}",
+                "article_url": "https://mp.weixin.qq.com/s?__biz={{read.text|re:__biz=([^&]+)}}&mid={{read.text|re:[?&]mid=(\\d+)}}&idx={{read.text|re:[?&]idx=(\\d+)}}&sn={{read.text|re:[?&]sn=([0-9a-f]+)}}",
+                "create_time": "{{article_ct|int}}",
+                "content_html": "{{article_html}}",
+                "image_list": "{{article_images}}",
+                "cover_url": "{{article_cover}}",
+                "digest": "{{article_digest}}",
+                "account_avatar": "{{article_avatar}}",
+                "author": "{{article_author}}",
+                "publish_time": "{{article_publish_time}}",
+                "content": "{{article_text}}"
+              },
+              "media": {
+                "cover": "cover_url",
+                "images": "image_list",
+                "html": "content_html",
+                "referer": "https://mp.weixin.qq.com/",
+                "avatar": "account_avatar",
+                "folder": "{{save.biz}}/{{save.mid}}_{{save.idx}}",
+                "avatar_folder": "{{save.biz}}"
+              }
+            },
+            "note": "保存文章（链接从界面读，其余字段来自上一步网页读取）"
+          },
+          {
+            "do": "click",
+            "target": {
+              "role": "Button",
+              "class_name": "ImageButton",
+              "title": "关闭",
+              "within": {
+                "role": "Pane",
+                "class_name": "Tab",
+                "index": -1,
+                "within": {
+                  "role": "Pane",
+                  "class_name": "Chrome_WidgetWin_0",
+                  "max_depth": 1,
+                  "has": {
+                    "role": "Document",
+                    "title_regex": "^(https?://|weixin://resourceid/(?!Search/))",
+                    "max_depth": 12
+                  }
+                }
+              }
+            },
+            "note": "关掉文章（侧栏最后一个标签页），回到公众号主页"
+          },
+          {
+            "do": "wait_for",
+            "target": {
+              "role": "Document",
+              "title": "{{account}}",
+              "value_contains": "SubscriptionProfile"
+            },
+            "timeout": 10
+          }
+        ],
+        "dedupe_by": {
+          "role": "Text",
+          "title_regex": "^(?!阅读\\s)\\S"
+        }
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "class_name": "ImageButton",
+          "title": "关闭",
+          "within": {
+            "role": "Pane",
+            "class_name": "Tab",
+            "index": -1,
+            "within": {
+              "role": "Pane",
+              "class_name": "Chrome_WidgetWin_0",
+              "max_depth": 1,
+              "has": {
+                "role": "Document",
+                "title_regex": "^(https?://|weixin://resourceid/(?!Search/))",
+                "max_depth": 12
+              }
+            }
+          }
+        },
+        "optional": true,
+        "note": "关掉公众号主页"
+      }
+    ],
+    "platform": "wechat"
+  }
+}

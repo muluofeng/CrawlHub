@@ -1,0 +1,122 @@
+{
+  "name": "wechat-sousou-account",
+  "title": "微信搜一搜：公众号",
+  "definition": {
+    "system": "windows",
+    "process": "Weixin.exe",
+    "also_processes": [
+      "WeChatAppEx.exe"
+    ],
+    "step_delay": [
+      0.5,
+      1.2
+    ],
+    "vars": {
+      "keyword": {
+        "default": "",
+        "required": true,
+        "label": "搜索关键词"
+      },
+      "limit": {
+        "default": 10,
+        "label": "最多读取几个公众号"
+      }
+    },
+    "steps": [
+      {
+        "do": "activate",
+        "note": "微信切到前台"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Edit",
+          "identifier": "weixin-search-input"
+        },
+        "timeout": 20,
+        "note": "需要先在微信「发现 → 搜一搜」打开搜一搜"
+      },
+      {
+        "do": "type",
+        "target": {
+          "role": "Edit",
+          "identifier": "weixin-search-input"
+        },
+        "method": "set",
+        "text": "{{keyword}}",
+        "confirm": true,
+        "note": "填关键词并回车"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Group",
+          "class_name": "unit"
+        },
+        "timeout": 15
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "ListItem",
+          "within": {
+            "role": "Group",
+            "class_name": "unit"
+          },
+          "index": 2
+        },
+        "note": "切到「账号」分类"
+      },
+      {
+        "do": "wait_for",
+        "target": {
+          "role": "Button",
+          "title": "公众号",
+          "dom_class": "filter"
+        },
+        "timeout": 10
+      },
+      {
+        "do": "click",
+        "target": {
+          "role": "Button",
+          "title": "公众号",
+          "dom_class": "filter"
+        },
+        "note": "只看公众号"
+      },
+      {
+        "do": "wait",
+        "seconds": [
+          2,
+          3
+        ]
+      },
+      {
+        "do": "for_each",
+        "target": {
+          "role": "Button",
+          "dom_class": "header-detail"
+        },
+        "limit": "{{limit}}",
+        "steps": [
+          {
+            "do": "read",
+            "target": "$item",
+            "save": {
+              "key": "{{item.text|re:^(\\S+)}}",
+              "item_type": "wechat_account",
+              "fields": {
+                "name": "{{item.text|re:^(\\S+)}}",
+                "subject": "{{item.text|re:^\\S+\\s+(.*?)\\s*账号描述}}",
+                "desc": "{{item.text|after:账号描述:|re:^(.*?)\\s*(?:\\d+篇原创内容)?\\s*(?:\\S+更新)?$|trim}}",
+                "articles": "{{item.text|re:(\\d+)篇原创内容}}",
+                "updated": "{{item.text|re:(\\S+更新)$}}"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
