@@ -1,4 +1,4 @@
-"""微博专用存储：weibo_note（微博）+ weibo_note_comment（评论），表结构参考 MediaCrawler。"""
+"""微博专用存储：weibo_note（微博）+ weibo_note_comment（评论）。"""
 from server.models import WeiboNote, WeiboNoteComment
 from server.stores import PlatformStore
 

@@ -1,4 +1,4 @@
-"""知乎专用存储：zhihu_content（回答 / 文章 / 视频）+ zhihu_comment（评论），表结构参考 MediaCrawler。"""
+"""知乎专用存储：zhihu_content（回答 / 文章 / 视频）+ zhihu_comment（评论）。"""
 from server.models import ZhihuComment, ZhihuContent
 
 

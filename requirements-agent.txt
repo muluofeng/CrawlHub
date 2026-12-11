@@ -8,7 +8,7 @@ PyExecJS>=1.5.1
 parsel>=1.9
 pydantic>=2.6
 tenacity>=8.2
-xhshow>=0.2.0        # xiaohongshu signing (MIT, Cloxl/xhshow, same library as MediaCrawler)
+xhshow>=0.2.0        # xiaohongshu signing (MIT, Cloxl/xhshow)
 # macOS desktop AX plugins (Mac only)
 pyobjc-framework-ApplicationServices>=10; sys_platform == "darwin"
 pyobjc-framework-Quartz>=10; sys_platform == "darwin"

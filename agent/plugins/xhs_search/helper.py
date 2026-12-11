@@ -201,7 +201,7 @@ def convert_cookies(cookies: Optional[List[Dict]]) -> tuple[str, Dict]:
     return ";".join(f"{c.get('name')}={c.get('value')}" for c in cookies), {c.get("name"): c.get("value") for c in cookies}
 
 
-# ---------------- 链接解析（参考 MediaCrawler help.py） ----------------
+# ---------------- 链接解析 ----------------
 from agent.sdk.inputs import split_inputs, split_lines, url_params  # noqa: E402,F401
 
 
@@ -231,7 +231,7 @@ def parse_creator_url(text: str) -> tuple[str, str, str]:
     return m.group(1), q.get("xsec_token", ""), q.get("xsec_source", "")
 
 
-# ---------------- 从笔记页读数据（参考 MediaCrawler extractor.extract_note_detail_from_html） ----------------
+# ---------------- 从笔记页读取笔记详情数据 ----------------
 def decamelize(obj):
     """noteId → note_id，递归处理字典和列表（页面初始数据是驼峰命名，接口是下划线）。"""
     import re

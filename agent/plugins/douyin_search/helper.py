@@ -203,7 +203,7 @@ def convert_cookies(cookies: Optional[List[Dict]]) -> tuple[str, Dict]:
 
 
 
-# ---------------- 链接解析（参考 MediaCrawler help.py） ----------------
+# ---------------- 链接解析 ----------------
 def parse_creator(text: str) -> str:
     """主页链接 https://www.douyin.com/user/<sec_uid>?… 或直接 sec_uid → sec_uid；解析不了返回空串（短链先解析成长链再调）。"""
     import re

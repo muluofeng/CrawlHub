@@ -160,7 +160,7 @@ async def run(ctx, params):
             return
 
         if mode == "search":
-            # 知乎搜索接口需要先打开一次搜索页拿到相关 cookie（MediaCrawler 的做法）
+            # 知乎搜索接口需要先打开一次搜索页拿到相关 cookie
             await page.goto(f"{ZHIHU_URL}/search?q={quote(keyword)}&type=content", wait_until="domcontentloaded")
             await asyncio.sleep(5)
             await client.update_cookies(bctx)

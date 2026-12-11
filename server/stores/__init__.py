@@ -1,4 +1,4 @@
-"""媒体平台专用存储（参考 MediaCrawler 的 store/<平台>）：每个平台一张内容表 + 一张评论表。
+"""媒体平台专用存储：每个平台一张内容表 + 一张评论表。
 
 分工：
 - 通用表 result_item：所有结果都写，负责去重、新增 / 修改 / 删除识别、运行记录（后台记录）
@@ -43,7 +43,7 @@ class PlatformStore:
     int_fields: set = set()
     sorts: dict = {}              # 排序键 → (列名, 中文)
     content_label = "内容"
-    # 各平台列名不同（参考 MediaCrawler 的命名），查询时按这些属性取列
+    # 各平台列名不同，查询时按这些属性取列
     type_col = "content_type"            # 内容类型列
     title_col = "title"                  # 搜标题用的列
     comment_time_col = "publish_time"    # 评论时间列
@@ -188,7 +188,7 @@ class PlatformStore:
             w.writerow([getattr(r, c) for c in cols])
         return buf.getvalue()
 
-    # ---------------- Excel：参考 MediaCrawler 的多工作表导出（内容 / 评论 / 作者） ----------------
+    # ---------------- Excel 多工作表导出（内容 / 评论 / 作者） ----------------
     labels: dict = {}            # 列名 → 中文表头
     time_fields = {"created_time", "updated_time", "publish_time", "create_time", "time", "last_update_time"}  # 时间戳（秒或毫秒）
     ms_fields = {"add_ts", "last_modify_ts"}                            # 毫秒时间戳

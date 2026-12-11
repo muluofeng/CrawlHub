@@ -1,4 +1,4 @@
-"""B 站专用存储：bilibili_video（视频）+ bilibili_video_comment（评论），表结构参考 MediaCrawler。"""
+"""B 站专用存储：bilibili_video（视频）+ bilibili_video_comment（评论）。"""
 from server.models import BiliVideo, BiliVideoComment
 from server.stores import PlatformStore
 

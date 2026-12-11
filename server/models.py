@@ -297,7 +297,7 @@ class PluginDeploy(Base):
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
 
 
-# ---------------- 媒体平台专用表（参考 MediaCrawler：每个平台一张内容表 + 一张评论表） ----------------
+# ---------------- 媒体平台专用表（每个平台一张内容表 + 一张评论表） ----------------
 # 写入路径：插件 ctx.save_items → 通用表 result_item（去重、变化识别）→ 同步写这里（展示、查询、导出）。
 # 评论用 content_id 关联内容、parent_comment_id 关联父评论，不建外键；add_ts / last_modify_ts 为毫秒时间戳。
 class ZhihuContent(Base):
@@ -379,7 +379,7 @@ class _MediaRowMixin:
 
 
 class DouyinAweme(_MediaRowMixin, Base):
-    """抖音作品（视频 / 图文），列名参考 MediaCrawler 的 douyin_aweme。"""
+    """抖音作品：保存视频、图文和文章信息。"""
     __tablename__ = "douyin_aweme"
 
     id: Mapped[int] = mapped_column(PK, primary_key=True, autoincrement=True)
@@ -438,7 +438,7 @@ class DouyinAwemeComment(_MediaRowMixin, Base):
 
 
 class XhsNote(_MediaRowMixin, Base):
-    """小红书笔记，列名参考 MediaCrawler 的 xhs_note。"""
+    """小红书笔记：保存图文和视频笔记信息。"""
     __tablename__ = "xhs_note"
 
     id: Mapped[int] = mapped_column(PK, primary_key=True, autoincrement=True)
@@ -494,7 +494,7 @@ class XhsNoteComment(_MediaRowMixin, Base):
 
 
 class BiliVideo(_MediaRowMixin, Base):
-    """B 站视频，列名参考 MediaCrawler 的 bilibili_video（UP 主昵称、头像、主页保留，和抖音 / 小红书一致）。"""
+    """B 站视频：保留 UP 主昵称、头像和主页信息。"""
     __tablename__ = "bilibili_video"
 
     id: Mapped[int] = mapped_column(PK, primary_key=True, autoincrement=True)
@@ -551,7 +551,7 @@ class BiliVideoComment(_MediaRowMixin, Base):
 
 
 class WeiboNote(_MediaRowMixin, Base):
-    """微博，列名参考 MediaCrawler 的 weibo_note（博主昵称、头像、主页保留）。"""
+    """微博内容：保留博主昵称、头像和主页信息。"""
     __tablename__ = "weibo_note"
 
     id: Mapped[int] = mapped_column(PK, primary_key=True, autoincrement=True)
@@ -647,8 +647,7 @@ class WechatArticleComment(_MediaRowMixin, Base):
 
 # ---------------- 账号与通知 ----------------
 class Account(Base):
-    """平台账号：节点 + 平台 + 浏览器目录 = 一个登录态（参考 MediaCrawler Pro 账号池 / Crawlee SessionPool 的思路，
-    目前每个节点每个平台一个，profile 字段为以后多账号轮换留位置）。
+    """平台账号：通过节点、平台和浏览器目录区分登录态，profile 字段标识账号目录。
 
     status：unknown 未检查 / active 有效 / expired 已失效 / verify 需要验证 / risk 被风控
     """

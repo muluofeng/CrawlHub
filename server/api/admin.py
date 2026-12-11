@@ -1012,7 +1012,7 @@ def platform_export(name: str, table: str = "content", format: str = "csv", keyw
                     run_id: Optional[int] = None, status: Optional[str] = None, q: Optional[str] = None,
                     content_type: Optional[str] = None, start: Optional[str] = None, end: Optional[str] = None,
                     db: Session = Depends(get_db)):
-    """导出。format=xlsx：一个 Excel，内容 / 评论 / 作者三个工作表（参考 MediaCrawler）；
+    """导出。format=xlsx：一个 Excel，内容 / 评论 / 作者三个工作表；
     format=csv：按 table=content 内容表 / comment 评论表（只含筛选出的内容下的评论）。"""
     st = _store(name)
     if format == "xlsx":

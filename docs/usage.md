@@ -197,7 +197,7 @@ copy agent\.env.example agent\.env                       # 填 CRAWLHUB_AGENT_SE
 
 | 数据 | 存在哪 | 结果页 |
 |---|---|---|
-| 媒体平台（知乎、抖音、小红书、B站、微博、微信公众号） | 平台专用表，参考 MediaCrawler 的设计：每个平台一张内容表加一张评论表，如 `zhihu_content`、`zhihu_comment` | 每个平台一个页签，默认是表格视图：赞同、收藏、评论、发布时间几列可以点表头排序；展开一行看这条内容的评论，一级评论每页 10 条，子评论缩进在一级评论下；「正文」在抽屉里看全文；也可以切到卡片视图。导出 Excel 时一个文件三个工作表：内容 / 评论 / 作者（参考 MediaCrawler 的 Excel 导出），也可以按表导出 CSV |
+| 媒体平台（知乎、抖音、小红书、B站、微博、微信公众号） | 平台专用表：每个平台一张内容表加一张评论表，如 `zhihu_content`、`zhihu_comment` | 每个平台一个页签，默认是表格视图：赞同、收藏、评论、发布时间几列可以点表头排序；展开一行看这条内容的评论，一级评论每页 10 条，子评论缩进在一级评论下；「正文」在抽屉里看全文；也可以切到卡片视图。导出 Excel 时一个文件三个工作表：内容 / 评论 / 作者，也可以按表导出 CSV |
 | 其他（AX 模板、echo 等） | 只存通用表 `result_item` | 「通用结果」页签 |
 
 - **写入流程**：插件调用 `ctx.save_items` → 通用表 `result_item`（去重，识别新增 / 修改 / 删除，记录每次运行的采集）→ 同步写平台专用表（`server/stores/`）。媒体平台的数据在通用表里还留着一份，用作后台记录，所以运行详情的「本次变化」照常可用。
@@ -272,7 +272,7 @@ copy agent\.env.example agent\.env                       # 填 CRAWLHUB_AGENT_SE
   - 遇到 403 先冷却 60～120 秒，并把请求间隔放慢一倍，然后重新签名重试。每次运行最多冷却 2 次，还是 403 才报 `sign_invalid`。
 - **同账号互斥**：插件 META 里声明了 `"exclusive": "zhihu"`，同一节点同一时间只跑一个知乎任务，后来的留在队列里等。
 - 首次运行会进入「等待人工」，在运行详情页扫码登录；之后复用本机登录态。
-- 以 [MediaCrawler](https://github.com/NanmiCoder/MediaCrawler) 知乎模块为蓝本移植（commit d172fc8），**该部分代码受其「非商业学习使用许可证 1.1」约束，仅限个人学习研究，禁止商用**，许可证见 `agent/plugins/zhihu_search/LICENSE_MediaCrawler.txt`。内容作者保留昵称、头像、主页、简介和粉丝数；评论者保留昵称（`user_name`）、头像（`user_avatar`）、主页（`user_url`）。脱敏昵称 `user_nickname` 和匿名 ID `creator_hash` 也照样保留，需要匿名导出时用这两列；知乎上的匿名用户只记录为「匿名用户」。
+- **该部分代码受「非商业学习使用许可证 1.1」约束，仅限个人学习研究，禁止商用**，许可证见 `agent/plugins/zhihu_search/LICENSE_MediaCrawler.txt`。内容作者保留昵称、头像、主页、简介和粉丝数；评论者保留昵称（`user_name`）、头像（`user_avatar`）、主页（`user_url`）。脱敏昵称 `user_nickname` 和匿名 ID `creator_hash` 也照样保留，需要匿名导出时用这两列；知乎上的匿名用户只记录为「匿名用户」。
 - 签名失效时报 `sign_invalid`（知乎返回 403），需要更新 `zhihu.js`。
 
 ### douyin_search：抖音采集（关键词 / 账号主页 / 指定作品）+ 评论
@@ -286,15 +286,15 @@ copy agent\.env.example agent\.env                       # 填 CRAWLHUB_AGENT_SE
   | 指定作品 `detail` | `aweme_urls`：每行一个作品链接（`/video/…`、`/note/…`、带 `modal_id` 的）、分享短链或作品 ID | 每个作品请求一次详情；不存在的记「内容不存在」告警 |
 
   结果表的「关键词」列记来源：搜索时是关键词，账号主页是「主页:昵称」，指定作品是「指定作品」。三种方式都支持断点续爬（账号主页按每个账号的翻页游标接着翻）。
-  MediaCrawler 的抖音创作者模式不限条数、会把主页作品全部翻完并逐个请求详情；这里改成按条数封顶、用列表字段，省请求。
+  账号主页采集按条数封顶，直接使用列表字段，减少逐条请求详情的次数。
 - 通用参数：`max_items`、`max_comments`、`with_sub_comments`、`max_sub_comments`、`sort`（综合 / 最多点赞 / 最新）、`publish_time`、`show_browser`、`interval`、`rest_every`、`rest_seconds`（每日上限在「账号」页设置，默认 800）
 - 登录：第一次运行进入「等待人工」，在运行详情页用抖音 App 扫码。之后复用本机的登录状态。
 - **验证码交给人工处理**：抖音要求滑块或身份验证时，插件会截图并进入运行详情页的「远程处理」，可在控制中心操作节点浏览器，无头模式同样支持。
 - 结果存进 `douyin_aweme` / `douyin_aweme_comment`，作品类型分 `video` 视频、`note` 图文和 `article` 文章（抖音长文，`aweme_type` 163），带封面、图片、视频地址和话题。视频地址有时效。文章的正文 markdown 存在 `article` 列（大字段，列表接口不带，用 `/contents/{作品ID}/field/article` 取）；文章的「视频地址」其实只是配乐，所以不填、也不下载。
-- 同账号互斥 `exclusive: douyin`。代码移植自 MediaCrawler（commit b059657；账号主页、作品详情、短链解析参考 main 分支 2026-11 的实现），同样受「非商业学习使用许可证 1.1」约束。
+- 同账号互斥 `exclusive: douyin`。相关第三方代码受「非商业学习使用许可证 1.1」约束。
 
 ### xhs_search：小红书采集（关键词 / 博主主页 / 指定笔记）+ 评论
-- 能力要求：`browser`。签名用 [xhshow](https://github.com/Cloxl/xhshow)（MIT，和 MediaCrawler 用的是同一个库），已加入 `requirements-agent.txt`。
+- 能力要求：`browser`。签名用 [xhshow](https://github.com/Cloxl/xhshow)（MIT），已加入 `requirements-agent.txt`。
 - **采集方式** `mode`（插件 ID 不变，老任务默认按关键词搜索）：
 
   | 方式 | 填什么 | 说明 |
@@ -307,7 +307,7 @@ copy agent\.env.example agent\.env                       # 填 CRAWLHUB_AGENT_SE
 - 验证码分两种：
   - **页面上弹出验证**（「请通过验证」或跳到验证页）：转到控制中心运行详情页的「远程处理」，人工完成验证。
   - **接口返回 461 / 471**：插件会尝试打开验证页面并转远程人工处理；处理失败或超时后的账号状态和运行结果，以告警及运行日志为准。
-- 结果存进 `xhs_note` / `xhs_note_comment`，笔记类型分 `normal` 图文和 `video` 视频。同账号互斥 `exclusive: xhs`。代码移植自 MediaCrawler（commit b059657）。
+- 结果存进 `xhs_note` / `xhs_note_comment`，笔记类型分 `normal` 图文和 `video` 视频。同账号互斥 `exclusive: xhs`。
 
 ### bili_search：B站采集（关键词 / UP主主页 / 指定视频）+ 评论
 - 能力要求：`browser`。请求参数用 wbi 签名（`helper.BilibiliSign`，密钥从页面 localStorage 或 nav 接口取）。
@@ -320,9 +320,9 @@ copy agent\.env.example agent\.env                       # 填 CRAWLHUB_AGENT_SE
   | 指定视频 `detail` | `video_urls`：视频链接、BV 号、av 号或 `b23.tv` 短链 | 视频不存在的记「内容不存在」告警 |
 - `fetch_detail`（默认开）：搜索 / 主页列表里没有投币、分享、点赞、标签和 UP 主粉丝数，每个视频多请求一次详情。
 - 评论：第一页的置顶评论放在最前面（算在条数里）；回复按「每条评论最多回复数」封顶；断点按评论游标续。
-- 下载：「下载封面」默认关；「同时下载视频」下的是音视频合一的 mp4（最高 720P 左右），要更高画质得下 DASH 再用 ffmpeg 合流（MediaCrawler 的做法），这里没做。
+- 下载：「下载封面」默认关；「同时下载视频」下的是音视频合一的 mp4（最高 720P 左右），要更高画质得下 DASH 再用 ffmpeg 合流，目前未实现该流程。
 - 登录：扫码（首页点登录，二维码上传到控制中心，过期自动刷新；以 SESSDATA 换发且 nav 接口 isLogin 为准，浏览器里残留的过期 SESSDATA 不算），也可以导入 Cookie。登录时出现极验验证会转远程人工处理。
-- 结果存进 `bilibili_video` / `bilibili_video_comment`，UP 主和评论者保留昵称、头像、主页（MediaCrawler 教学版会脱敏）。代码移植自 MediaCrawler（main 分支 2026-11），同样受「非商业学习使用许可证 1.1」约束。
+- 结果存进 `bilibili_video` / `bilibili_video_comment`，UP 主和评论者保留昵称、头像、主页。相关第三方代码受「非商业学习使用许可证 1.1」约束。
 
 ### weibo_search：微博采集（关键词 / 博主主页 / 指定微博）+ 评论
 - 能力要求：`browser`。数据走 m.weibo.cn 的 H5 接口。
@@ -337,7 +337,7 @@ copy agent\.env.example agent\.env                       # 填 CRAWLHUB_AGENT_SE
 - 评论：`comments/hotflow` 翻一级评论；回复先用接口内嵌的几条，不够再翻 `comments/hotFlowChild`，按「每条评论最多回复数」封顶。
 - 下载：「下载封面和图片」默认关，「同时下载视频」可选（带 weibo.com 的 Referer）。
 - 登录：在 passport.weibo.com 扫码（SSOLoginState 出现或 WBPSESS 变化判定成功），登录后打开 m.weibo.cn 换 H5 的 cookie；导入 Cookie 时请从 m.weibo.cn 页面复制。
-- 结果存进 `weibo_note` / `weibo_note_comment`（类型分文字 / 图片 / 视频，带话题、IP 属地、发布客户端），博主和评论者保留昵称、头像、主页。代码移植自 MediaCrawler（main 分支 2026-11），同样受「非商业学习使用许可证 1.1」约束。
+- 结果存进 `weibo_note` / `weibo_note_comment`（类型分文字 / 图片 / 视频，带话题、IP 属地、发布客户端），博主和评论者保留昵称、头像、主页。相关第三方代码受「非商业学习使用许可证 1.1」约束。
 
 ### wechat_search：微信公众号文章采集
 

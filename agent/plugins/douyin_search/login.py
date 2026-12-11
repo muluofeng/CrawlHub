@@ -36,8 +36,7 @@ SELF_URL = f"{DOUYIN_URL}/user/self"
 
 
 async def check_self_page(ctx, page) -> dict:
-    """打开「我的主页」确认服务器还认这份登录（MediaCrawler 只看本地的 HasUserLogin / LOGIN_STATUS，
-    服务器那边失效了也看不出来）。返回 {"status": active / expired / verify, "user_name", "user_url"}。
+    """打开「我的主页」确认服务器仍认可登录状态，避免仅凭本地标记误判。返回 {"status": active / expired / verify, "user_name", "user_url"}。
 
     判断：出现验证 → verify；跳到登录页或弹出登录框 → expired；页面标题形如「某某的抖音」→ active，并取昵称。
     """

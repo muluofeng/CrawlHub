@@ -1,4 +1,4 @@
-"""抖音专用存储：douyin_aweme（作品）+ douyin_aweme_comment（评论），表结构参考 MediaCrawler。"""
+"""抖音专用存储：douyin_aweme（作品）+ douyin_aweme_comment（评论）。"""
 from server.models import DouyinAweme, DouyinAwemeComment
 from server.stores import PlatformStore
 

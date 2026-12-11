@@ -1,4 +1,4 @@
-"""小红书专用存储：xhs_note（笔记）+ xhs_note_comment（评论），表结构参考 MediaCrawler。"""
+"""小红书专用存储：xhs_note（笔记）+ xhs_note_comment（评论）。"""
 from server.models import XhsNote, XhsNoteComment
 from server.stores import PlatformStore
 
